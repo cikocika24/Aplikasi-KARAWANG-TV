@@ -1,477 +1,275 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KARAWANG TV — Streaming Lokal &amp; Nasional</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <style>
-    :root {
-      --bg-dark: #060b14;
-      --bg-card: rgba(17, 24, 39, 0.78);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #ef4444;
-      --wa: #16a34a;
-      --sky: #38bdf8;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Segera Hadir - KARAWANG TV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Plus Jakarta Sans", sans-serif; }
+        body {
+            background: radial-gradient(circle at top center, #1e293b 0%, #0f172a 60%, #020617 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
 
-    body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top center, #1e293b 0%, #0f172a 50%, var(--bg-dark) 100%);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-    }
+        /* Dekorasi cahaya latar belakang */
+        .glow {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            background: rgba(239, 68, 68, 0.18);
+            filter: blur(100px);
+            border-radius: 50%;
+            top: 15%;
+            z-index: 0;
+            pointer-events: none;
+        }
 
-    /* Topbar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(14px);
-      background: rgba(6, 11, 20, 0.85);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+        .card {
+            position: relative;
+            z-index: 1;
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 28px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 0.6s ease-out;
+        }
 
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
-    .brand-badge {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: 0.4px;
-    }
-    .brand-title { font-weight: 800; font-size: 17px; }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .clock-pill {
-      font-size: 12px;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 10px;
-      white-space: nowrap;
-    }
+        .icon-wrapper {
+            width: 84px;
+            height: 84px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+            animation: float 3s ease-in-out infinite;
+        }
 
-    .wa-channel-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 13px;
-      text-decoration: none;
-      white-space: nowrap;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 8px 18px -6px rgba(22, 163, 74, 0.55);
-      transition: transform 0.2s ease, filter 0.2s ease;
-    }
-    .wa-channel-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
-    .wa-channel-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
 
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 13px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+        .icon-wrapper svg {
+            width: 42px;
+            height: 42px;
+            color: white;
+        }
 
-    /* Marquee */
-    .marquee {
-      background: rgba(239, 68, 68, 0.14);
-      border-bottom: 1px solid rgba(239, 68, 68, 0.28);
-      padding: 8px 16px;
-      font-size: 13px;
-      color: #fecaca;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-    .marquee-track { display: inline-block; padding-left: 100%; animation: scrollText 22s linear infinite; }
-    @keyframes scrollText { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
 
-    /* Layout */
-    .container {
-      width: 100%;
-      max-width: 1180px;
-      margin: 18px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 18px;
-      flex: 1;
-    }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
 
-    .card {
-      background: var(--bg-card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-    }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
 
-    .player-wrap { position: relative; aspect-ratio: 16 / 9; background: #000; }
-    .player-wrap video, .player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            background: linear-gradient(to right, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.3;
+        }
 
-    .player-meta {
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      border-top: 1px solid var(--border);
-    }
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.18);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+        p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #cbd5e1;
+            margin-bottom: 28px;
+        }
 
-    /* App Notice Banner */
-    .app-banner {
-      margin-top: 14px;
-      padding: 16px 18px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(15, 23, 42, 0.9));
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .app-banner h2 { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
-    .app-banner p { font-size: 13.5px; color: #cbd5e1; line-height: 1.55; }
-    .app-banner a { color: var(--sky); font-weight: 700; text-decoration: none; }
+        p strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
 
-    /* Channel Sidebar */
-    .sidebar { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .sidebar-title { font-size: 14px; font-weight: 800; color: #e2e8f0; }
-    .channel-list { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto; }
-    .channel-btn {
-      width: 100%;
-      text-align: left;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 13.5px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-    .channel-btn:hover, .channel-btn.active {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: rgba(239, 68, 68, 0.65);
-    }
+        .highlight-link {
+            color: #38bdf8;
+            text-decoration: none;
+            font-weight: 600;
+        }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    .modal-backdrop.show { display: flex; }
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 28px 22px;
-      text-align: center;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
-    }
-    .modal-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
-    .modal-card p { font-size: 14px; color: #cbd5e1; line-height: 1.65; margin-bottom: 18px; }
-    .modal-actions { display: flex; flex-direction: column; gap: 10px; }
-    .btn-red {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      color: #fff;
-      text-decoration: none;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .btn-close {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-    /* Footer */
-    footer {
-      margin-top: 24px;
-      border-top: 1px solid var(--border);
-      background: rgba(6, 11, 20, 0.9);
-      padding: 16px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    footer a { color: var(--sky); text-decoration: none; font-weight: 600; }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 14px 24px;
+            border-radius: 14px;
+            box-shadow: 0 10px 20px -5px rgba(239, 68, 68, 0.5);
+            transition: all 0.25s ease;
+        }
 
-    @media (max-width: 900px) {
-      .container { grid-template-columns: 1fr; }
-      .channel-list { max-height: 260px; }
-    }
-  </style>
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px -5px rgba(239, 68, 68, 0.65);
+            filter: brightness(1.08);
+        }
+
+        .btn-wa {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 14px 24px;
+            border-radius: 14px;
+            box-shadow: 0 10px 20px -5px rgba(22, 163, 74, 0.45);
+            transition: all 0.25s ease;
+        }
+
+        .btn-wa:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px -5px rgba(22, 163, 74, 0.6);
+            filter: brightness(1.08);
+        }
+
+        .btn-primary:active,
+        .btn-wa:active {
+            transform: translateY(0);
+        }
+
+        .footer-note {
+            margin-top: 22px;
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 32px 20px;
+            }
+            h1 {
+                font-size: 21px;
+            }
+            p {
+                font-size: 14px;
+            }
+        }
+    </style>
 </head>
 <body>
-  <header class="topbar">
-    <a href="https://karawangtv.onrender.com/" class="brand">
-      <span class="brand-badge">LIVE</span>
-      <span class="brand-title">KARAWANG TV</span>
-    </a>
 
-    <div class="topbar-right">
-      <div class="clock-pill" id="deviceClock">--:--:--</div>
-      <button type="button" class="btn-ghost" id="openAppModal">Info Aplikasi</button>
-      <a
-        href="https://whatsapp.com/channel/0029VbEa6r01t90TdxX0SL0u"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="wa-channel-btn"
-        aria-label="Gabung Saluran WhatsApp KARAWANG TV"
-      >
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.07c-.24.68-1.4 1.3-1.92 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.83-4.2-4.98-4.4-.15-.2-1.19-1.58-1.19-3.02s.75-2.14 1.02-2.43c.27-.29.59-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.65-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.08.13.08.73-.16 1.41z" />
-        </svg>
-        <span>Saluran WA</span>
-      </a>
-    </div>
-  </header>
+    <div class="glow"></div>
 
-  <div class="marquee">
-    <div class="marquee-track" id="marqueeText">
-      Punten pisan, Wargi Karawang! Aplikasi KARAWANG TV masih disempurnakan — nonton langsung di karawangtv.onrender.com &amp; gabung Saluran WA resmi buat update siaran.
-    </div>
-  </div>
-
-  <main class="container">
-    <section>
-      <div class="card">
-        <div class="player-wrap" id="playerWrap">
-          <video id="videoPlayer" controls autoplay playsinline></video>
+    <div class="card">
+        <div class="icon-wrapper">
+            <!-- Ikon TV / Streaming -->
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
         </div>
-        <div class="player-meta">
-          <div>
-            <span class="live-badge"><span class="live-dot"></span> STREAMING</span>
-            <strong id="currentChannelTitle" style="margin-left: 8px;">Pilih Channel</strong>
-          </div>
-          <span id="currentSourceHint" style="font-size: 12px; color: var(--muted);">Siap diputar</span>
+
+        <div class="badge">
+            <span class="dot"></span>
+            Segera Hadir
         </div>
-      </div>
 
-      <div class="app-banner">
-        <div>
-          <h2>Aplikasi KARAWANG TV Belum Tersedia</h2>
-          <p>
-            Punten pisan, Wargi Karawang! 🙏 Aplikasi masih kita sempurnakan biar makin enak dipakai.
-            Sementara nonton lancar di <a href="https://karawangtv.onrender.com/">karawangtv.onrender.com</a>, nuhun!
-          </p>
+        <h1>Punten pisan, Warga Karawang! 🙏</h1>
+
+        <p>
+            Aplikasi <strong>KARAWANG TV</strong> saat ini belum tersedia karena masih kita sempurnakan biar makin enak dipakai. Tenang aja, semua channel favorit tetap bisa ditonton lancar langsung lewat browser di 
+            <a href="https://karawangtv.onrender.com/" class="highlight-link">karawangtv.onrender.com</a>. 
+            Ditunggu info rilisnya, <em>nuhun!</em>
+        </p>
+
+        <div class="actions">
+            <a href="https://karawangtv.onrender.com/" class="btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                Nonton Sekarang di Browser
+            </a>
+
+            <a href="https://whatsapp.com/channel/0029VbEa6r01t90TdxX0SL0u" target="_blank" rel="noopener noreferrer" class="btn-wa">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.07c-.24.68-1.4 1.3-1.92 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.83-4.2-4.98-4.4-.15-.2-1.19-1.58-1.19-3.02s.75-2.14 1.02-2.43c.27-.29.59-.36.78-.36.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.09 1.33 2.39 1.48.3.15.47.12.65-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.08.13.08.73-.16 1.41z"/>
+                </svg>
+                Gabung Saluran WhatsApp
+            </a>
         </div>
-        <a
-          href="https://whatsapp.com/channel/0029VbEa6r01t90TdxX0SL0u"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="wa-channel-btn"
-        >
-          <span>Gabung Saluran WA</span>
-        </a>
-      </div>
-    </section>
 
-    <aside class="card sidebar">
-      <div class="sidebar-title">Daftar Channel</div>
-      <div class="channel-list" id="channelList"></div>
-    </aside>
-  </main>
-
-  <footer>
-    <div>
-      &copy; 2026 <strong>KARAWANG TV</strong> &bull;
-      <a href="https://karawangtv.onrender.com/">karawangtv.onrender.com</a>
+        <div class="footer-note">
+            &copy; 2026 KARAWANG TV &bull; Streaming Lokal &amp; Nasional
+        </div>
     </div>
-    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-      <a href="https://whatsapp.com/channel/0029VbEa6r01t90TdxX0SL0u" target="_blank" rel="noopener noreferrer">
-        Saluran WhatsApp Resmi
-      </a>
-    </div>
-  </footer>
 
-  <div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <h3 id="modalTitle">Punten pisan, Wargi Karawang! 🙏</h3>
-      <p>
-        Aplikasi <strong>KARAWANG TV</strong> saat ini belum tersedia karena masih kita sempurnakan biar makin enak dipakai.
-        Tenang aja, semua channel favorit tetap bisa ditonton lancar langsung lewat browser di
-        <a href="https://karawangtv.onrender.com/" style="color: var(--sky);">karawangtv.onrender.com</a>.
-        Ditunggu info rilisnya, <em>nuhun!</em>
-      </p>
-      <div class="modal-actions">
-        <a
-          href="https://whatsapp.com/channel/0029VbEa6r01t90TdxX0SL0u"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-red"
-        >
-          Pantau Rilis di Saluran WA
-        </a>
-        <button type="button" class="btn-close" id="closeAppModal">Tetap Nonton di Browser</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const CHANNELS = [
-      { id: 1, name: "Karawang TV Lokal", type: "hls", url: "" },
-      { id: 2, name: "Channel Nasional 1", type: "hls", url: "" },
-      { id: 3, name: "Portal Broadcaster", type: "embed", url: "" }
-    ];
-
-    let hlsInstance = null;
-    const playerWrap = document.getElementById("playerWrap");
-    const channelListEl = document.getElementById("channelList");
-    const titleEl = document.getElementById("currentChannelTitle");
-    const hintEl = document.getElementById("currentSourceHint");
-
-    function updateClock() {
-      const now = new Date();
-      document.getElementById("deviceClock").textContent = now.toLocaleString("id-ID", {
-        weekday: "short",
-        day: "2-digit",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
-    }
-    updateClock();
-    setInterval(updateClock, 1000);
-
-    function destroyHls() {
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-    }
-
-    function playChannel(ch) {
-      titleEl.textContent = ch.name;
-      document.querySelectorAll(".channel-btn").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.id) === ch.id);
-      });
-
-      destroyHls();
-
-      if (!ch.url) {
-        playerWrap.innerHTML = `
-          <div style="height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#cbd5e1;">
-            <div>
-              <p style="font-weight:700;margin-bottom:6px;">${ch.name}</p>
-              <p style="font-size:13px;color:#94a3b8;">URL stream belum diisi pada konfigurasi <code>CHANNELS</code>.</p>
-            </div>
-          </div>`;
-        hintEl.textContent = "Menunggu URL";
-        return;
-      }
-
-      if (ch.type === "embed") {
-        playerWrap.innerHTML = `<iframe src="${ch.url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
-        hintEl.textContent = "Embed Player";
-        return;
-      }
-
-      playerWrap.innerHTML = `<video id="videoPlayer" controls autoplay playsinline></video>`;
-      const video = document.getElementById("videoPlayer");
-
-      if (window.Hls && window.Hls.isSupported()) {
-        hlsInstance = new window.Hls();
-        hlsInstance.loadSource(ch.url);
-        hlsInstance.attachMedia(video);
-        hintEl.textContent = "HLS (.m3u8)";
-      } else {
-        video.src = ch.url;
-        hintEl.textContent = "Native Player";
-      }
-    }
-
-    function renderChannels() {
-      channelListEl.innerHTML = "";
-      CHANNELS.forEach((ch, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "channel-btn" + (idx === 0 ? " active" : "");
-        btn.dataset.id = ch.id;
-        btn.innerHTML = `<span>${ch.name}</span><span style="font-size:11px;color:var(--muted);">${ch.type.toUpperCase()}</span>`;
-        btn.addEventListener("click", () => playChannel(ch));
-        channelListEl.appendChild(btn);
-      });
-      if (CHANNELS.length) playChannel(CHANNELS[0]);
-    }
-
-    const modal = document.getElementById("appModal");
-    document.getElementById("openAppModal").addEventListener("click", () => modal.classList.add("show"));
-    document.getElementById("closeAppModal").addEventListener("click", () => modal.classList.remove("show"));
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) modal.classList.remove("show");
-    });
-
-    renderChannels();
-  </script>
 </body>
 </html>
